@@ -1,0 +1,26 @@
+# AeroEndure Framework Requirements
+# ================================
+# Core scientific computing stack
+
+numpy>=1.21
+scipy>=1.8
+matplotlib>=3.5
+
+# Signal processing / filtering utilities
+scipy>=1.8
+
+# Optimization and numerical routines
+scipy.optimize
+
+# Optional interactive visualization (future expansion)
+plotly>=5.0
+
+# Notebook support (demo usage)
+jupyter
+ipykernel
+
+# Data handling (optional, useful for future mission datasets)
+pandas>=1.4
+
+# Progress tracking (nice for long optimizations)
+tqdm>=4.60

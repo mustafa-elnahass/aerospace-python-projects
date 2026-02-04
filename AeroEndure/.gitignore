@@ -1,0 +1,15 @@
+# Python cache
+__pycache__/
+*.pyc
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# Outputs
+demo/outputs/
+*.mp4
+*.pdf
+
+# Virtual environments
+venv/
+.env/

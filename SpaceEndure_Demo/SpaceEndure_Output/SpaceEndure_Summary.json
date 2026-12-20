@@ -1,0 +1,73 @@
+{
+  "project": "SpaceEndure",
+  "model_status": "educational demonstration; not flight-validated",
+  "altitude_km": 550.0,
+  "orbital_period_min": 95.64988025024664,
+  "eclipse_duration_min": 35.577089605274665,
+  "battery_capacity_wh": 60.0,
+  "initial_soc": 0.65,
+  "reserve": 0.45,
+  "terminal_reserve": 0.5,
+  "solar_array_max_w": 16.0,
+  "bus_load_w": 6.0,
+  "payload_load_w": 12.0,
+  "schedule_grid_min": 3.0,
+  "baseline_start_min": 10.0,
+  "baseline_observation_min": 24.995613305813585,
+  "baseline_min_soc": 0.5119517093024911,
+  "baseline_final_soc": 0.5861275341444979,
+  "optimized_start_min": 30.0,
+  "optimized_observation_min": 49.99122661162717,
+  "optimized_min_soc": 0.4657143915055332,
+  "optimized_final_soc": 0.5039867781792852,
+  "baseline_generated_energy_wh": 12.32235474824579,
+  "optimized_generated_energy_wh": 12.750173487320296,
+  "baseline_load_energy_wh": 15.149250628823667,
+  "optimized_load_energy_wh": 20.14889617560108,
+  "baseline_attitude_energy_wh": 0.5768080715343481,
+  "optimized_attitude_energy_wh": 0.5773309571490457,
+  "tradeoff": [
+    {
+      "reserve": 0.3,
+      "best_duration_min": 50.0,
+      "best_start_min": 15.0,
+      "min_soc": 0.43040425100574686,
+      "final_soc": 0.5044005725402494
+    },
+    {
+      "reserve": 0.35,
+      "best_duration_min": 50.0,
+      "best_start_min": 15.0,
+      "min_soc": 0.43040425100574686,
+      "final_soc": 0.5044005725402494
+    },
+    {
+      "reserve": 0.4,
+      "best_duration_min": 50.0,
+      "best_start_min": 15.0,
+      "min_soc": 0.43040425100574686,
+      "final_soc": 0.5044005725402494
+    },
+    {
+      "reserve": 0.45,
+      "best_duration_min": 50.0,
+      "best_start_min": 30.0,
+      "min_soc": 0.4657143915055332,
+      "final_soc": 0.5039867781792852
+    },
+    {
+      "reserve": 0.5,
+      "best_duration_min": 47.0,
+      "best_start_min": 48.0,
+      "min_soc": 0.5059385039312219,
+      "final_soc": 0.5075816284718135
+    },
+    {
+      "reserve": 0.55,
+      "best_duration_min": 32.0,
+      "best_start_min": 63.0,
+      "min_soc": 0.5587231745646957,
+      "final_soc": 0.5603662991052875
+    }
+  ]
+}

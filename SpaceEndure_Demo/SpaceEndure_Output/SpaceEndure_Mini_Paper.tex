@@ -1,0 +1,103 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=0.78in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,siunitx,hyperref,caption}
+\usepackage{float}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue}
+\title{SpaceEndure: A Demonstration Pipeline for Coupled Spacecraft Attitude-Mode and Energy-Scheduling Optimization}
+\author{Mustafa Elnahass\\\small Beijing Institute of Technology}
+\date{Demo study -- not a validated spacecraft design}
+\begin{document}
+\maketitle
+\begin{abstract}
+This paper presents SpaceEndure, a compact, reproducible demonstration pipeline for studying the interaction between spacecraft attitude modes and electrical energy management during a low-Earth-orbit (LEO) mission. A circular planar orbit, cylindrical Earth-shadow model, one-axis attitude response, body-mounted solar-array model, simplified battery energy balance, and payload observation load are coupled in a single simulation. A deterministic grid search selects the start time and duration of one contiguous nadir-observation window to maximize payload operating time subject to a battery state-of-charge (SOC) reserve. In the illustrative reference case, the baseline schedule provides 25.0 minutes of observation, while the optimized schedule provides 50.0 minutes, subject to a prescribed minimum SOC of 45% throughout the orbit and a terminal SOC requirement of 50%. The result is a software demonstration of mission-mode scheduling, not evidence of flight performance or a validated spacecraft digital twin. All component values are declared assumptions and require mission-specific verification.
+\end{abstract}
+
+\section{Introduction}
+A spacecraft electrical power subsystem must balance generation, storage and loads, while attitude affects the orientation of body-mounted solar arrays and the ability to perform payload observations. NASA's small-spacecraft technology overview describes the electrical power subsystem as encompassing generation, storage and distribution, and notes the role of solar arrays, batteries and power-management hardware \cite{nasa_power}. The purpose of this prototype is to demonstrate, in one transparent pipeline, how a simple operational-mode decision can affect attitude response, solar incidence, power balance and available payload time.
+
+The demonstration is intentionally limited. It does not propose a new spacecraft-control algorithm, and it does not represent a high-fidelity power-system or attitude-control design. Its contribution is a compact educational workflow with explicit assumptions, reproducible outputs and a schedule-optimization example.
+
+\section{Reference Mission and Models}
+\subsection{Circular orbit and eclipse geometry}
+The spacecraft is placed in a circular orbit of radius $r=R_E+h$. Under a two-body approximation, the mean motion and orbital period are
+\begin{equation}
+ n=\sqrt{\frac{\mu_E}{r^3}}, \qquad T=\frac{2\pi}{n}.
+\end{equation}
+The orbit is represented in a fixed inertial plane. A cylindrical umbra approximation declares eclipse when the spacecraft is behind Earth relative to the Sun and its perpendicular distance from the Sun-Earth axis is less than $R_E$.
+
+\subsection{Attitude modes and one-axis response}
+Two idealized modes are considered: (i) nadir observation, in which the payload boresight tracks the local nadir direction, and (ii) Sun-tracking power mode, in which the boresight is directed anti-sun so that a single body-fixed panel normal faces the Sun. The planar attitude coordinate $\theta$ follows
+\begin{equation}
+ I_z\ddot{\theta}=\tau, \qquad
+ \tau=\operatorname{sat}_{\tau_{\max}}\left[K_p\,\mathrm{wrap}(\theta_d-\theta)-K_d\dot{\theta}\right].
+\end{equation}
+This is a simplified torque-limited tracking model. It is not a full three-axis quaternion model, and wheel momentum storage, unloading, actuator electrical maps and coupled disturbance torques are omitted.
+
+\subsection{Solar generation and battery balance}
+The array output is approximated by
+\begin{equation}
+ P_{SA}=\chi_{sun} P_{SA,0}\max\left(0,\cos(\theta_{panel}-\theta_{sun})\right),
+\end{equation}
+where $\chi_{sun}$ is zero in eclipse and one otherwise. Total load is the sum of bus, payload and attitude-control power. The battery energy state is updated as
+\begin{equation}
+ E_{k+1}=\operatorname{clip}\left[E_k+\frac{\Delta t}{3600}
+ \left(\eta_c\max(P_{SA}-P_L,0)-\frac{\max(P_L-P_{SA},0)}{\eta_d}\right),
+ 0,E_{max}\right],
+\end{equation}
+with $E$ in Wh and powers in W. This first-order model uses constant charge and discharge efficiencies and does not model voltage, temperature, degradation, current limits or detailed power electronics.
+
+\section{Schedule Optimization}
+The schedule is restricted to one contiguous observation window with start time $t_0$ and duration $D$. A deterministic grid search maximizes observation duration:
+\begin{equation}
+ \max_{t_0,D}\quad D
+ \quad\text{subject to}\quad \min_{t\in[0,T]}\mathrm{SOC}(t)\geq \mathrm{SOC}_{min},\quad \mathrm{SOC}(T)\geq \mathrm{SOC}_{terminal},
+\end{equation}
+with $0\leq t_0$, $D\geq D_{min}$ and $t_0+D\leq T$. The attitude and power model is simulated for each candidate schedule. The search is deliberately transparent and is not claimed to be globally optimal for general mixed-integer attitude/payload scheduling problems.
+
+\section{Illustrative Results}
+The reference orbit has an altitude of 550 km and a period of 95.65 minutes. The baseline uses a fixed 25.0-minute observation window beginning at 10.0 minutes. The selected schedule starts at 30.0 minutes and provides 50.0 minutes of observation, with minimum and final SOC values of 0.466 and 0.504, respectively.
+
+\begin{table}[H]
+\centering
+\caption{Illustrative one-orbit scheduling results.}
+\begin{tabular}{lrrrr}
+\toprule
+Case & Observation (min) & Start (min) & Minimum SOC & Final SOC\\
+\midrule
+Fixed baseline & 25.0 & 10.0 & 0.512 & 0.586\\
+Optimized schedule & 50.0 & 30.0 & 0.466 & 0.504\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.78\linewidth]{figures/orbit_eclipse.png}
+\caption{Planar reference orbit and cylindrical eclipse classification.}\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=0.95\linewidth]{figures/attitude_schedule.png}
+\caption{Attitude response and observation-mode scheduling.}\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=0.95\linewidth]{figures/power_and_soc.png}
+\caption{Solar generation, total electrical load and battery SOC.}\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=0.95\linewidth]{figures/schedule_feasibility_map.png}
+\caption{Minimum-SOC feasibility across candidate observation windows.}\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=0.82\linewidth]{figures/reserve_tradeoff.png}
+\caption{Maximum feasible payload observation time versus required SOC reserve.}\end{figure}
+
+\section{Discussion and Limitations}
+The example demonstrates that payload opportunity cannot be assessed independently of spacecraft attitude and power generation: changing the observation window changes the pointing command, the panel incidence history, attitude-control demand and battery trajectory. The grid search can expose the trade-off between longer payload operation and a specified SOC reserve. However, the numerical result is specific to the illustrative parameters and one orbit. It should not be generalized to operational satellites.
+
+Important omissions include three-axis quaternion attitude, realistic reaction-wheel dynamics and momentum saturation, disturbance torques, flexible appendages, detailed solar-array strings and degradation, battery equivalent-circuit behaviour, thermal coupling, eclipse penumbra, solar beta-angle variation, orbit perturbations, payload pointing accuracy and data-volume constraints. The model also treats solar-array orientation with a single planar panel normal. These should be added progressively and validated against reference models or mission data before any engineering conclusion is made.
+
+\section{Conclusion}
+SpaceEndure provides a compact demonstration of a spacecraft mission-analysis pipeline that combines orbital geometry, a simplified attitude response, eclipse-dependent solar power, battery energy accounting and observation-schedule optimization. Its value at this stage is educational and architectural: it provides a clear starting point for later work on quaternion attitude dynamics, spacecraft ADCS, detailed electrical-power models and multi-objective mission scheduling.
+
+\begin{thebibliography}{9}
+\bibitem{nasa_power} NASA Small Spacecraft Systems Virtual Institute, ``State-of-the-Art of Small Spacecraft Technology: Power Subsystems,'' NASA, 2026. \url{https://www.nasa.gov/smallsat-institute/sst-soa/power-subsystems/}.
+\bibitem{wertz} J. R. Wertz, ed., \emph{Spacecraft Attitude Determination and Control}. Dordrecht: D. Reidel, 1978.
+\bibitem{larson} W. J. Larson and J. R. Wertz, eds., \emph{Space Mission Analysis and Design}, 3rd ed. Microcosm Press, 1999.
+\bibitem{curtis} H. D. Curtis, \emph{Orbital Mechanics for Engineering Students}, 4th ed. Butterworth-Heinemann, 2020.
+\end{thebibliography}
+\end{document}
